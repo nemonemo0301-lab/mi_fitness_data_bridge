@@ -34,7 +34,7 @@ python -m ruff check src tests
 ## やってはいけないこと
 
 - passToken などの認証情報、SQLite DB、エクスポート、ログ、実際の健康データをコミット・コピー・報告・アップロードしない（設計メモや PROGRESS.md に貼るのも禁止）。
-- ネモさんの実際の CSV 出力先（Windows の Documents\health）は読まない。`health/nari` には絶対に触らない。
+- ネモさんの実際の CSV 出力先（Windows の Documents\health）は読まない。`health/nari` は、鳴りの週次照合の仕組み（nari-relay と nari_match.py）が読み書きするときだけ触ってよい。それ以外では触らない。
 - `main` と上流 `origin`（shkyyy18）には push しない。push してよいのはフォーク `fork`（nemonemo0301-lab）の作業ブランチだけ。
 - `--user-id` / `--pass-token` などの CLI フラグを復活させない。
 - 非公式・実験的であることの声明と、上流の MIT 帰属（`THIRD_PARTY_NOTICES.md`）を弱めない。

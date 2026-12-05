@@ -1,7 +1,7 @@
 # PROGRESS
 
 ネモさんのフォーク（`fork` = nemonemo0301-lab/mi_fitness_data_bridge）での作業の流れを、セッションをまたいで引き継ぐためのメモ。
-最終更新: 2026-11-22（Claude Code）
+最終更新: 2026-12-05（Claude Code）
 
 > 認証情報・DB・エクスポート・ログ・実際の健康データはここに書かない。
 
@@ -28,6 +28,7 @@
 - 2026-11-22 **上流 PR の設計メモ** `docs/plans/2026-11-22-upstream-pr.md`（draft）を作った。上流 `main` が `6399cd0`（GBK 対応 #22 をマージ）まで進み、その内容はフォークの `0d5504f` と patch-id が一致する（GBK 対応は上流に出さなくてよい）。3 機能はそれぞれ単独で上流 `main` に載り、テストも通る（382 / 382 / 383 件、3 つ全部で 389 件）。推奨は、機能をテーマごとに 3 本の PR に分け、ドキュメントは別にすること。
 - 2026-11-22 **cp932 対応の設計メモ** `docs/plans/2026-11-22-cp932-output.md`（draft）を作った。strict `cp932` では `setup` / `doctor` / `sync` のどれも最初の 1 行で落ちる。`sync` は同期を始める前に落ちるので、データが 1 件も同期されない（GBK のテストを一時的に cp932 に変えて確認）。推奨は案 A（変換できない文字だけを `\uXXXX` に置き換えて、止まらないようにする。UTF-8 と GBK では出力が変わらない）。
 - 2026-11-22 ネモさんに、cp932 対応・上流のライセンス条件・PR の分け方・次に欲しいデータを確認し、下の「決まったこと」に記録した。
+- 2026-12-05 CLAUDE.md の `health/nari` の決まりを直した（ネモさんの OK 済み）。鳴りの週次照合の仕組み（リポジトリの外の `~/.local/lib/nari-relay/relay.py` と systemd user timer `nari-relay.timer`、月 12:40・13:40）が読み書きするときだけ触ってよい。足りない日の CSV はこの仕組みが「新規作成だけ」で補う。
 - 2026-11-22 毎朝の CSV 出力スクリプト `~/mi-fitness-daily/daily_export.py` を確認した（スクリプトは変更していない）。スクリプト自体は `PYTHONUTF8` を設定していない。`sync` / `export` は `subprocess` で実行し、stdout / stderr は `DEVNULL` に捨てている。CLI の出力を文字列としては見ておらず、終了コードだけを使っている（`✅` などは見ていない）。パスの食い違いについても確認し、`D:\AIWork` のチェックアウトは無いと分かった。
 - 2026-11-22 **cp932 対応の案 A を実装**（作業ブランチ `fix/cli-cp932-output`、worktree `~/mi-fitness-bridge-wt-cp932`）。`main()` の最初で、strict かつ UTF-8 以外の stdout / stderr を `errors="backslashreplace"` にする。strict `cp932`（と `cp1252`）でも `setup` / `doctor` / `sync` が最後まで動き、`sync` の終了コードも変わらない。UTF-8 と GBK では出力は変わらない。テスト `tests/test_cli_cp932.py`、CHANGELOG、README（中国語・英語）に `PYTHONUTF8=1` を勧める一文を追加。設計メモは `implemented`。**フォーク内マージと上流への PR はまだ。** worktree で本体の .venv の python に PYTHONPATH=src を付けて実行し、pytest 417 件・ruff ともに通過した。
 - 2026-11-22 cp932 対応が、別々のセッションで 2 回実装された（`fix/cli-cp932-output` と、Claude Code の `fix/cli-non-gbk-output`）。ネモさんの判断で `fix/cli-cp932-output` を残し、Claude Code のほうからは、サブプロセスで `PYTHONIOENCODING=cp932` を付けて `sync --help` を動かすテストだけを移した（`d4c3823`）。`fix/cli-non-gbk-output` は削除した。
